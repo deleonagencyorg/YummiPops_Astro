@@ -1,4 +1,6 @@
 ---
+import { getAllRecipes } from '../../services/api/recipes';
+import { getAllProducts } from '../../services/api/products';
 import { type Locale, t, getLocale } from '../../i18n/i18n';
 import QuizGame from './QuizGame.jsx';
 
@@ -10,20 +12,8 @@ const { currentLang: passedLang } = Astro.props;
 const currentLang = passedLang || getLocale();
 
 const quizData = await import(`../../locales/${currentLang}/quiz.json`);
-const productsData = await import(`../../locales/${currentLang}/products.json`);
-
-const products = (productsData as any)?.items ?? [];
-
-const recipeModules = import.meta.glob<{ default: any }>(`../../locales/*/recipes/*.json`);
-const recipes: any[] = [];
-
-for (const path in recipeModules) {
-  const lang = path.split('/')[3];
-  if (lang === currentLang) {
-    const mod = await recipeModules[path]();
-    if (mod?.default) recipes.push(mod.default);
-  }
-}
+const products = await getAllProducts(currentLang);
+const recipes = await getAllRecipes(currentLang);
 
 const shareId = `quiz-share-${currentLang}`;
 ---

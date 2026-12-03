@@ -1,4 +1,5 @@
 ---
+import { getAllRecipes } from '../../services/api/recipes';
 import { getLocale } from '../../i18n/i18n';
 import VideoModal from '../../components/common/VideoModal.astro';
 
@@ -37,20 +38,14 @@ const {
   detail = false,
   categories = [
     { label: currentLang === 'es' ? 'Con Yummi Pops Nacho' : 'With Yummi Pops Nacho', value: 'nacho' },
-    { label: currentLang === 'es' ? 'Con Yummi Pops Palomitas' : 'With Yummi Pops Popcorn', value: currentLang === 'es' ? 'palomitas' : 'popcorn' }
-  ]
+    { label: currentLang === 'es' ? 'Con Yummi Pops Palomitas' : 'With Yummi Pops Popcorn', value: currentLang === 'es' ? 'palomitas' : 'popcorn' },
+  ],
 } = Astro.props;
+const categoryTabs = categories;
 
 let recipeItems: Recipe[] = Array.isArray(items) ? (items as unknown as Recipe[]) : [];
 if (!recipeItems.length) {
-  const recipeModules = import.meta.glob<{ default: Recipe }>("../../locales/*/recipes/*.json");
-  for (const path in recipeModules) {
-    const lang = path.split('/')[3];
-    if (lang === currentLang) {
-      const mod = await recipeModules[path]();
-      recipeItems.push(mod.default);
-    }
-  }
+  recipeItems = (await getAllRecipes(currentLang)) as Recipe[];
 }
 
 function toDate(s?: string) {
@@ -89,7 +84,7 @@ const cardGradients = [
 
     <!-- Tabs de categorías -->
     <div class="flex gap-3 mb-8 flex-wrap" id="recipeTabs">
-      {categories.map((category) => (
+      {categoryTabs.map((category) => (
         <button 
           type="button"
           class={`tab-btn px-4 py-2 md:px-8 md:py-3 rounded-full font-bold text-sm md:text-base transition-all bg-white/50 text-gray-700`}

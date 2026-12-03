@@ -1,4 +1,6 @@
 ---
+import { getAllProducts } from '../../services/api/products';
+import { recipesOr } from '../../services/api/catalog';
 // src/views/Recipes/index.astro
 import { getLocale } from '../../i18n/i18n';
 import './styles.css';
@@ -19,16 +21,7 @@ interface Recipe {
 
 const currentLang = getLocale();
 
-const recipeModules = import.meta.glob<{default: Recipe}>('../../locales/*/recipes/*.json');
-const allRecipes: Recipe[] = [];
-
-for (const path in recipeModules) {
-  const lang = path.split('/')[3];
-  if (lang === currentLang) {
-    const module = await recipeModules[path]();
-    allRecipes.push(module.default);
-  }
-}
+const allRecipes = await recipesOr(currentLang);
 
 function toDate(s?: string) {
   if (!s) return 0;
@@ -50,6 +43,7 @@ const difficultyLabel = currentLang === 'es' ? 'Dificultad' : 'Difficulty';
 const timeLabel = currentLang === 'es' ? 'Tiempo de preparación' : 'Preparation time';
 const applyFiltersLabel = currentLang === 'es' ? 'Aplicar filtros' : 'Apply filters';
 const clearFiltersLabel = currentLang === 'es' ? 'Limpiar filtros' : 'Clear filters';
+const readMoreText = currentLang === 'es' ? 'Ver más detalles →' : 'View more details →';
 
 const difficultyOptions = currentLang === 'es'
   ? { all: 'Todas', easy: 'Fácil', medium: 'Media', hard: 'Difícil' }
@@ -84,21 +78,13 @@ const categoryOptions = uniqueCategories.map(c => ({
   value: c,
   label: currentLang === 'es'
     ? (c === 'nacho' ? 'Con Yummi Pops Nacho' : c === 'palomitas' ? 'Con Yummi Pops Palomitas' : c)
-    : (c === 'nacho' ? 'With Yummi Pops Nacho' : c === 'palomitas' ? 'With Yummi Pops Popcorn' : c)
+    : (c === 'nacho' ? 'With Yummi Pops Nacho' : c === 'palomitas' ? 'With Yummi Pops Popcorn' : c),
 }));
 
 interface ProductItem { id: string; name: string; description?: string; }
-const productModules = import.meta.glob<{ default: { items: ProductItem[] } }>('../../locales/*/products.json');
 const productMap: Record<string, ProductItem> = {};
-
-for (const path in productModules) {
-  const lang = path.split('/')[3];
-  if (lang === currentLang) {
-    const mod = await productModules[path]();
-    for (const item of (mod.default.items || [])) {
-      productMap[item.id] = item;
-    }
-  }
+for (const item of await getAllProducts(currentLang)) {
+  productMap[item.id] = item;
 }
 
 // muestra categoria de productos unicamente a los que si tienen receta
@@ -146,7 +132,7 @@ const featuredRecipe = allRecipes[0];
           </a>
           <p class="text-base md:text-lg">{featuredRecipe.description || (currentLang === 'es' ? 'Descripción no disponible.' : 'Description not available.')}</p>
           <a href={`/${currentLang}/${currentLang === 'es' ? 'recetas' : 'recipes'}/${featuredRecipe.id}`} class="block text-sm font-light text-white/80 hover:text-[#F9A825] transition-colors">
-            {currentLang === 'es' ? 'Ver más detalles →' : 'View more details →'}
+            {readMoreText}
           </a>
           <a href={`/${currentLang}/${currentLang === 'es' ? 'recetas' : 'recipes'}/${featuredRecipe.id}`} class="inline-block bg-white text-blue-600 font-bold px-8 py-3 rounded-full hover:bg-gray-100 transition-all transform hover:scale-105 shadow-lg">{heroButton}</a>
         </div>
@@ -297,7 +283,7 @@ const featuredRecipe = allRecipes[0];
         <div id="recipesGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-8">
           {allRecipes.map((recipe: Recipe) => (
             <div class="recipe-card" data-category={(recipe as any).category || 'other'} data-products={(Array.isArray(recipe.product) ? recipe.product : (recipe.product ? [recipe.product] : [])).join(',')} data-title={recipe.title.toLowerCase()} data-difficulty={normalizeDifficulty(recipe)} data-time={recipe.preparation_time}>
-              <RecipeCard image={(recipe['preview-image'] || recipe.image) || '/images/recipes/placeholder.jpg'} title={recipe.title} time={`${recipe.preparation_time}MIN`} id={recipe.id} difficulty={recipe.difficulty || (currentLang === 'es' ? 'Fácil' : 'Easy')} product={Array.isArray(recipe.product) ? recipe.product[0] : recipe.product} video={(recipe as any).video} />
+              <RecipeCard image={(recipe['preview-image'] || recipe.image) || ''} title={recipe.title} time={`${recipe.preparation_time}MIN`} id={recipe.id} difficulty={recipe.difficulty || ''} product={Array.isArray(recipe.product) ? recipe.product[0] : recipe.product} video={(recipe as any).video} />
             </div>
           ))}
         </div>

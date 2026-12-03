@@ -1,5 +1,6 @@
 ---
-import { t, type Locale } from '../../../i18n/i18n';
+import { cmsText, type Locale } from '../../../i18n/i18n';
+import { getFooterLabels } from '../../../services/api/footer';
 
 export interface Props {
   currentLang: Locale;
@@ -21,26 +22,19 @@ const {
   class: className = ''
 } = Astro.props;
 
-// Obtener textos desde los archivos de traducción, usando namespace específico según variante
-const namespace = variant === 'home' ? 'home' : 'common';
-
-// Intentar usar textos personalizados, si no hay, usar los de traducciones
-const title = customTitle || (variant === 'home' 
-  ? t('socialmedia.newsletter', { namespace: 'home', locale: currentLang }) 
-  : t('footer.newsletter_title', { namespace: 'common', locale: currentLang }));
-
+const footer = variant === 'footer' ? await getFooterLabels(currentLang) : null;
+const title = customTitle || (variant === 'home'
+  ? cmsText('home.socialmedia.newsletter', currentLang)
+  : footer?.newsletter || '');
 const placeholder = customPlaceholder || (variant === 'home'
-  ? t('newsletter.placeholder', { namespace: 'home', locale: currentLang })
-  : t('footer.newsletter_placeholder', { namespace: 'common', locale: currentLang }));
-
+  ? cmsText('home.newsletter.placeholder', currentLang)
+  : footer?.emailPlaceholder || '');
 const buttonText = customButtonText || (variant === 'home'
-  ? t('newsletter.buttonText', { namespace: 'home', locale: currentLang })
-  : t('footer.newsletter_button', { namespace: 'common', locale: currentLang }));
-
-// Mensajes de validación
-const requiredMessage = t('form_validation.required', { namespace: 'common', locale: currentLang });
-const invalidEmailMessage = t('form_validation.invalid_email', { namespace: 'common', locale: currentLang });
-const successMessage = t('subscribe.success', { namespace: 'common', locale: currentLang, fallback: '¡Gracias por suscribirte!' });
+  ? cmsText('home.newsletter.buttonText', currentLang)
+  : footer?.newsletterButton || '');
+const requiredMessage = cmsText('form_validation.required', currentLang);
+const invalidEmailMessage = cmsText('form_validation.invalid_email', currentLang);
+const successMessage = cmsText('subscribe.success', currentLang);
 
 // Variables de entorno para la API
 const apiHost = import.meta.env.PUBLIC_CONTACT_API_HOST;

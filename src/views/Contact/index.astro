@@ -6,11 +6,8 @@ import MainLayout from '../../layouts/MainLayout.astro';
 import Breadcrumb from '../../components/common/Breadcrumb/Breadcrumb.astro';
 import LazyImage from '../../components/common/LazyImage.astro';
 import FormContact from '../../components/contact/FormContact.astro';
+import { getLegacyContact } from '../../services/api/contact';
 import { fade } from 'astro:transitions';
-
-// Import locale files statically
-import contactEs from '../../locales/es/contact.json';
-import contactEn from '../../locales/en/contact.json';
 
 // Importar estilos separados
 import './styles.css';
@@ -25,11 +22,12 @@ interface Props {
 
 const { currentLang, headerColorConfig } = Astro.props;
 
-// Get current locale if not provided
 const locale = currentLang || getLocale();
 
-// Get contact data from locale
-const contact = locale === 'es' ? contactEs : contactEn;
+const contact = await getLegacyContact(locale);
+if (!contact) {
+  throw new Error('CMS contact config required');
+}
 
 // Meta information
 const title = contact.title;
@@ -65,7 +63,7 @@ const headerColors = {
       
       <!-- Right Column - Contact Form -->
       <div class="w-full xl:w-1/2">
-        <FormContact currentLang={locale} />
+        <FormContact currentLang={locale} contactData={contact} />
       </div>
     </div>
 

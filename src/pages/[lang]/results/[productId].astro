@@ -1,17 +1,18 @@
 ---
+import { productsOr } from '../../../services/api/catalog';
 // src/pages/[lang]/productos/[productId].astro
 import { t, setLocale, type Locale } from '../../../i18n/i18n';
 import MainLayout from '../../../layouts/MainLayout.astro';
 import ResultsDetail from '../../../views/Results/Detail/index.astro';
 
-export function getStaticPaths() {
+export async function getStaticPaths() {
   // Obtener todos los idiomas y productos disponibles
   const locales = ['en'];
   const paths = [];
 
   for (const locale of locales) {
     // Obtener productos para este idioma
-    const products = t('items', { namespace: 'products', locale: locale as Locale }) || [];
+    const products = await productsOr(locale);
     
     // Para cada producto, crear una ruta
     for (const product of products) {

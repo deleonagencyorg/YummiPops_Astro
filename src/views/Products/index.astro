@@ -1,12 +1,11 @@
 ---
+import { productsOr } from '../../services/api/catalog';
 // src/components/pages/ProductsPage.astro
 import LazyImage from '../../components/common/LazyImage.astro';
-import { t } from '../../i18n/i18n';
-import type { Locale } from '../../i18n/i18n';
 import { getLocale } from '../../i18n/i18n';
 
 const currentLang = getLocale();
-const products = t('items', { namespace: 'products', locale: currentLang }) || [];
+const products = await productsOr(currentLang);
 
 // Read category from URL parameter
 const url = Astro.url;
@@ -16,44 +15,41 @@ const heroProducts = (products as any[]).slice(0, 3);
 const productsImages = heroProducts.map((p: any) => ({ image: p.image, name: p.name, isnew: p.isnew }));
 
 
-// Textos
 const heroTitle = currentLang === 'es' ? 'Descubre nuestros sabores' : 'Discover our flavors';
 const heroSubtitle = currentLang === 'es' ? 'Cada snack para cada momento inolvidable.' : 'Every snack for every unforgettable moment.';
 const heroButton = currentLang === 'es' ? 'Explorar ahora' : 'Explore now';
 const sectionTitle = currentLang === 'es' ? 'Todos los productos' : 'All products';
+const emptyProductsText = '';
+const newBadge = currentLang === 'es'
+  ? 'https://snack.yummiespromociones.com/SnacksyummiesAssets/NUEVO.webp'
+  : 'https://snack.yummiespromociones.com/SnacksyummiesAssets/NEW.webp';
+const heroBackground = '/images/es/bg-product.png';
+const heroChip = '/images/es/pop1.png';
+const categoryKey = (value: string) => value.trim().toLowerCase();
 
-// Categorías/filtros
 const categories = [
   { label: currentLang === 'es' ? 'Todos' : 'All', value: 'all' },
   { label: 'Yummi Pops Nacho', value: 'nacho' },
-  { label: currentLang === 'es' ? 'Yummi Pops Palomitas' : 'Yummi Pops Popcorn', value: 'palomitas' }
+  { label: currentLang === 'es' ? 'Yummi Pops Palomitas' : 'Yummi Pops Popcorn', value: 'palomitas' },
 ];
 
-// Group products by category
 const categoryGroups = [
   {
     key: 'nacho',
     label: 'Yummi Pops Nacho',
-    products: (products as any[]).filter((p: any) => p.category === 'nacho'),
+    products: (products as any[]).filter((product: any) => categoryKey(product.category || '') === 'nacho'),
   },
   {
     key: 'palomitas',
     label: currentLang === 'es' ? 'Yummi Pops Palomitas' : 'Yummi Pops Popcorn',
-    products: (products as any[]).filter((p: any) => p.category === 'palomitas'),
+    products: (products as any[]).filter((product: any) => categoryKey(product.category || '') === 'palomitas'),
   },
-].filter(g => g.products.length > 0);
+].filter((group) => group.products.length > 0);
 
-// Features del hero
 const features = [
-  {
-    icon: '/images/es/grasa.png'
-  },
-  {
-    icon: '/images/es/gluten.png'
-  },
-  {
-    icon: '/images/es/maiz.png'
-  }
+  { icon: '/images/es/grasa.png' },
+  { icon: '/images/es/gluten.png' },
+  { icon: '/images/es/maiz.png' },
 ];
 ---
 
@@ -61,7 +57,7 @@ const features = [
 <section class="hidden xl:block relative bg-[#2392D3] to-blue-500 rounded-[30px] md:rounded-[40px] mx-4 md:mx-8 mt-8 mb-12 overflow-hidden">
   <div class="container mx-auto px-6 md:px-12 py-12 md:py-16 lg:py-20">
     <div class="grid grid-cols-1 xl:grid-cols-2 gap-8 items-center">
-      <div class="nacho-pattern" style="background-image: url('/images/es/bg-product.png');"></div>
+      <div class="nacho-pattern" style={`background-image: url('${heroBackground}');`}></div>
       <!-- Lado Izquierdo - Contenido -->
       <div class="text-white space-y-6 z-10 relative pl-[20px]">
         <div class="hidden xl:block">
@@ -95,19 +91,22 @@ const features = [
       <div class="hidden xl:flex items-center justify-center w-full">
         <div class="relative w-full" style="aspect-ratio: 5/4;">
 
-          <!-- 4 chips decorativos en esquinas -->
-          <img src="/images/es/pop1.png" alt="" class="absolute object-contain" style="width: 14%; left: 0%; top: 2%; transform: rotate(-52deg); z-index: 40; animation: floatChip 3s ease-in-out infinite;" />
-          <img src="/images/es/pop1.png" alt="" class="absolute object-contain" style="width: 13%; right: 0%; top: 5%; transform: rotate(38deg); z-index: 40; animation: floatChip 3s ease-in-out infinite 0.7s;" />
-          <img src="/images/es/pop1.png" alt="" class="absolute object-contain" style="width: 15%; left: 1%; bottom: 2%; transform: rotate(67deg); z-index: 40; animation: floatChip 3s ease-in-out infinite 1.4s;" />
-          <img src="/images/es/pop1.png" alt="" class="absolute object-contain" style="width: 12%; right: 1%; bottom: 4%; transform: rotate(-43deg); z-index: 40; animation: floatChip 3s ease-in-out infinite 2.1s;" />
+          {heroChip && (
+          <>
+          <img src={heroChip} alt="" class="absolute object-contain" style="width: 14%; left: 0%; top: 2%; transform: rotate(-52deg); z-index: 40; animation: floatChip 3s ease-in-out infinite;" />
+          <img src={heroChip} alt="" class="absolute object-contain" style="width: 13%; right: 0%; top: 5%; transform: rotate(38deg); z-index: 40; animation: floatChip 3s ease-in-out infinite 0.7s;" />
+          <img src={heroChip} alt="" class="absolute object-contain" style="width: 15%; left: 1%; bottom: 2%; transform: rotate(67deg); z-index: 40; animation: floatChip 3s ease-in-out infinite 1.4s;" />
+          <img src={heroChip} alt="" class="absolute object-contain" style="width: 12%; right: 1%; bottom: 4%; transform: rotate(-43deg); z-index: 40; animation: floatChip 3s ease-in-out infinite 2.1s;" />
+          </>
+          )}
 
           <!-- Empaque izquierdo -->
           <div class="absolute" style="width: 36%; right: 54%; top: 18%; transform: rotate(-12deg); z-index: 10;">
             <div class="relative">
-              <img src={productsImages[1]?.image || '/images/products/placeholder.jpg'} alt="chip" class="w-full h-auto object-contain drop-shadow-xl" style="animation: floatChip 3s ease-in-out infinite;" />
-              {productsImages[1]?.isnew && (
+              <img src={productsImages[1]?.image || ''} alt="chip" class="w-full h-auto object-contain drop-shadow-xl" style="animation: floatChip 3s ease-in-out infinite;" />
+              {productsImages[1]?.isnew && newBadge && (
                 <img 
-                  src={currentLang === 'es' ? 'https://snack.yummiespromociones.com/SnacksyummiesAssets/NUEVO.webp' : 'https://snack.yummiespromociones.com/SnacksyummiesAssets/NEW.webp'}
+                  src={newBadge}
                   alt="NEW"
                       class="product-new-badge-left product-new-badge-hero"
                 />
@@ -118,20 +117,22 @@ const features = [
           <div class="absolute" style="width: 46%; left: 50%; top: 0%; transform: translateX(-50%); z-index: 30;">
             <div class="relative">
               <img src="https://snack.yummiespromociones.com/SnacksyummiesAssets/yummi-chile-toreado.webp" alt={productsImages[0]?.name || 'product'} class="w-full h-auto object-contain drop-shadow-2xl" />
+              {newBadge && (
               <img 
-                src={currentLang === 'es' ? 'https://snack.yummiespromociones.com/SnacksyummiesAssets/NUEVO.webp' : 'https://snack.yummiespromociones.com/SnacksyummiesAssets/NEW.webp'}
+                src={newBadge}
                 alt="NEW"
                 class="product-new-badge product-new-badge-hero"
               />
+              )}
             </div>
           </div>
           <!-- Empaque derecho -->
           <div class="absolute" style="width: 36%; left: 54%; top: 18%; transform: rotate(12deg); z-index: 10;">
             <div class="relative">
-              <img src={productsImages[2]?.image || productsImages[1]?.image || '/images/products/placeholder.jpg'} alt="chip" class="w-full h-auto object-contain drop-shadow-xl" style="animation: floatChip 3s ease-in-out infinite 1.5s;" />
-              {productsImages[2]?.isnew && (
+              <img src={productsImages[2]?.image || productsImages[1]?.image || ''} alt="chip" class="w-full h-auto object-contain drop-shadow-xl" style="animation: floatChip 3s ease-in-out infinite 1.5s;" />
+              {productsImages[2]?.isnew && newBadge && (
                 <img 
-                  src={currentLang === 'es' ? 'https://snack.yummiespromociones.com/SnacksyummiesAssets/NUEVO.webp' : 'https://snack.yummiespromociones.com/SnacksyummiesAssets/NEW.webp'}
+                  src={newBadge}
                   alt="NEW"
                       class="product-new-badge product-new-badge-hero"
                 />
@@ -147,7 +148,7 @@ const features = [
 
 <!-- Hero responsive unificado: mobile → lg (< 1280px) -->
 <section class="block xl:hidden relative bg-[#2392D3] rounded-[30px] mx-4 mt-8 mb-12 overflow-hidden">
-  <div class="nacho-pattern" style="background-image: url('/images/es/bg-product.png');"></div>
+  <div class="nacho-pattern" style={`background-image: url('${heroBackground}');`}></div>
   <div class="relative z-10 px-6 pt-8 pb-6 md:pt-12 md:pb-8 flex flex-col items-center gap-2">
 
     <!-- Features icons -->
@@ -168,19 +169,22 @@ const features = [
       <!-- Grupo escalable: todo dentro escala junto en % -->
       <div class="relative" style="width: min(90vw, 500px); aspect-ratio: 5/4;">
 
-        <!-- 4 chips decorativos en esquinas (% del grupo) -->
-        <img src="/images/es/pop1.png" alt="" class="absolute object-contain" style="width: 14%; left: 0%; top: 2%; transform: rotate(-55deg); z-index: 40; animation: floatChip 3s ease-in-out infinite;" />
-        <img src="/images/es/pop1.png" alt="" class="absolute object-contain" style="width: 13%; right: 0%; top: 5%; transform: rotate(42deg); z-index: 40; animation: floatChip 3s ease-in-out infinite 0.7s;" />
-        <img src="/images/es/pop1.png" alt="" class="absolute object-contain" style="width: 15%; left: 1%; bottom: 2%; transform: rotate(71deg); z-index: 40; animation: floatChip 3s ease-in-out infinite 1.4s;" />
-        <img src="/images/es/pop1.png" alt="" class="absolute object-contain" style="width: 12%; right: 1%; bottom: 4%; transform: rotate(-38deg); z-index: 40; animation: floatChip 3s ease-in-out infinite 2.1s;" />
+        {heroChip && (
+        <>
+        <img src={heroChip} alt="" class="absolute object-contain" style="width: 14%; left: 0%; top: 2%; transform: rotate(-55deg); z-index: 40; animation: floatChip 3s ease-in-out infinite;" />
+        <img src={heroChip} alt="" class="absolute object-contain" style="width: 13%; right: 0%; top: 5%; transform: rotate(42deg); z-index: 40; animation: floatChip 3s ease-in-out infinite 0.7s;" />
+        <img src={heroChip} alt="" class="absolute object-contain" style="width: 15%; left: 1%; bottom: 2%; transform: rotate(71deg); z-index: 40; animation: floatChip 3s ease-in-out infinite 1.4s;" />
+        <img src={heroChip} alt="" class="absolute object-contain" style="width: 12%; right: 1%; bottom: 4%; transform: rotate(-38deg); z-index: 40; animation: floatChip 3s ease-in-out infinite 2.1s;" />
+        </>
+        )}
 
         <!-- Empaque izquierdo -->
         <div class="absolute" style="width: 36%; right: 54%; top: 18%; transform: rotate(-12deg); z-index: 10;">
           <div class="relative">
-            <img src={productsImages[1]?.image || '/images/products/placeholder.jpg'} alt="chip" class="w-full h-auto object-contain drop-shadow-xl" style="animation: floatChip 3s ease-in-out infinite;" />
-            {productsImages[1]?.isnew && (
+            <img src={productsImages[1]?.image || ''} alt="chip" class="w-full h-auto object-contain drop-shadow-xl" style="animation: floatChip 3s ease-in-out infinite;" />
+            {productsImages[1]?.isnew && newBadge && (
               <img 
-                src={currentLang === 'es' ? 'https://snack.yummiespromociones.com/SnacksyummiesAssets/NUEVO.webp' : 'https://snack.yummiespromociones.com/SnacksyummiesAssets/NEW.webp'}
+                src={newBadge}
                 alt="NEW"
                 class="product-new-badge-left product-new-badge-hero"
               />
@@ -191,20 +195,22 @@ const features = [
         <div class="absolute" style="width: 46%; left: 50%; top: 0%; transform: translateX(-50%); z-index: 30;">
           <div class="relative">
             <img src="https://snack.yummiespromociones.com/SnacksyummiesAssets/yummi-chile-toreado.webp" alt={productsImages[0]?.name || 'product'} class="w-full h-auto object-contain drop-shadow-2xl" />
+            {newBadge && (
             <img 
-              src={currentLang === 'es' ? 'https://snack.yummiespromociones.com/SnacksyummiesAssets/NUEVO.webp' : 'https://snack.yummiespromociones.com/SnacksyummiesAssets/NEW.webp'}
+              src={newBadge}
               alt="NEW"
               class="product-new-badge-left product-new-badge-hero"
             />
+            )}
           </div>
         </div>
         <!-- Empaque derecho -->
         <div class="absolute" style="width: 36%; left: 54%; top: 18%; transform: rotate(12deg); z-index: 10;">
           <div class="relative">
-            <img src={productsImages[2]?.image || productsImages[1]?.image || '/images/products/placeholder.jpg'} alt="chip" class="w-full h-auto object-contain drop-shadow-xl" style="animation: floatChip 3s ease-in-out infinite 1.5s;" />
-            {productsImages[2]?.isnew && (
+            <img src={productsImages[2]?.image || productsImages[1]?.image || ''} alt="chip" class="w-full h-auto object-contain drop-shadow-xl" style="animation: floatChip 3s ease-in-out infinite 1.5s;" />
+            {productsImages[2]?.isnew && newBadge && (
               <img 
-                src={currentLang === 'es' ? 'https://snack.yummiespromociones.com/SnacksyummiesAssets/NUEVO.webp' : 'https://snack.yummiespromociones.com/SnacksyummiesAssets/NEW.webp'}
+                src={newBadge}
                 alt="NEW"
                 class="product-new-badge product-new-badge-hero"
               />
@@ -261,7 +267,7 @@ const features = [
     <!-- Products Grid -->
     {products.length === 0 ? (
       <p class="text-center text-gray-500">
-        {currentLang === 'es' ? 'No hay productos para mostrar.' : 'No products to display.'}
+        {emptyProductsText}
       </p>
     ) : (
       <div id="products-container">
@@ -279,7 +285,7 @@ const features = [
                   <a
                     href={`/${currentLang}/${currentLang === 'es' ? 'productos' : 'products'}/${product.id}`}
                     class="product-card group h-full flex flex-col"
-                    data-category={product.category || 'all'}
+                    data-category={categoryKey(product.category || 'all')}
                   >
                     <div
                       class="rounded-[30px] p-6 md:p-8 flex flex-col items-center justify-between h-full min-h-[350px] relative transition-all duration-300 hover:shadow-2xl transform hover:scale-[1.02]"
@@ -292,9 +298,9 @@ const features = [
                           class="w-full max-w-[250px] max-h-[230px] md:max-h-[250px] object-contain drop-shadow-lg group-hover:scale-105 transition-transform duration-300"
                         />
                       </div>
-                      {product.isnew && (
+                      {product.isnew && newBadge && (
                         <img 
-                          src={currentLang === 'es' ? 'https://snack.yummiespromociones.com/SnacksyummiesAssets/NUEVO.webp' : 'https://snack.yummiespromociones.com/SnacksyummiesAssets/NEW.webp'}
+                          src={newBadge}
                           alt="NEW"
                           class="product-new-badge"
                         />
@@ -321,7 +327,7 @@ const features = [
               <a
                 href={`/${currentLang}/${currentLang === 'es' ? 'productos' : 'products'}/${product.id}`}
                 class="product-card group h-full flex flex-col"
-                data-category={product.category || 'all'}
+                data-category={categoryKey(product.category || 'all')}
               >
                 <div
                   class="rounded-[30px] p-6 md:p-8 flex flex-col items-center justify-between h-full min-h-[350px] relative transition-all duration-300 hover:shadow-2xl transform hover:scale-[1.02]"
@@ -334,9 +340,9 @@ const features = [
                       class="w-full max-w-[250px] max-h-[230px] md:max-h-[250px] object-contain drop-shadow-lg group-hover:scale-105 transition-transform duration-300"
                     />
                   </div>
-                  {product.isnew && (
+                  {product.isnew && newBadge && (
                     <img 
-                      src={currentLang === 'es' ? 'https://snack.yummiespromociones.com/SnacksyummiesAssets/NUEVO.webp' : 'https://snack.yummiespromociones.com/SnacksyummiesAssets/NEW.webp'}
+                      src={newBadge}
                       alt="NEW"
                       class="product-new-badge"
                     />

@@ -1,6 +1,6 @@
 ---
-import { routesConfig, getRouteById } from '../../config/routes';
-import { setLocale, t, type Locale } from '../../i18n/i18n';
+import { getRouteById } from '../../config/routes';
+import { cmsText, setLocale, type Locale } from '../../i18n/i18n';
 import MainLayout from '../../layouts/MainLayout.astro';
 // Importa el componente de contenido directamente
 import HomePageContent from '../../views/Home/index.astro';
@@ -24,13 +24,12 @@ if (!homeRoute) {
   throw new Error("Home route configuration is missing.");
 }
 
-const pageTitle = homeRoute.metaTitleKey ? t(homeRoute.metaTitleKey) : 'Home';
-const pageDescription = homeRoute.metaDescriptionKey ? t(homeRoute.metaDescriptionKey) : '';
+const pageTitle = (homeRoute.metaTitleKey ? cmsText(homeRoute.metaTitleKey, lang) : '') || 'Home';
+const pageDescription = homeRoute.metaDescriptionKey ? cmsText(homeRoute.metaDescriptionKey, lang) : '';
 
 const ContentComponent = HomePageContent; // Asignación directa para la página de inicio
 
-// SEO Keywords based on language
-const seoKeywords = lang === 'es' 
+const seoKeywords = lang === 'es'
   ? 'snacks centroamérica, taqueritos, zambos, ranchitas, snacks honduras, snacks guatemala, marca líder snacks, snacks yummies'
   : 'central america snacks, food, honduras snacks, guatemala snacks, leading snack brand, snacks yummies, taqueritos, zambos, ranchitas';
 ---

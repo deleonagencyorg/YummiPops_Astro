@@ -4,21 +4,19 @@ import { getLocale } from '../../i18n/i18n';
 import type { Locale } from '../../i18n/i18n';
 import SuccessModal from '../common/SuccessModal.astro';
 
-// Import locale files statically
-import contactEs from '../../locales/es/contact.json';
-import contactEn from '../../locales/en/contact.json';
-
 interface Props {
   currentLang?: Locale;
+  contactData?: any;
 }
 
-const { currentLang } = Astro.props;
+const { currentLang, contactData } = Astro.props;
 
-// Get current locale if not provided
 const locale = currentLang || getLocale();
 
-// Get contact data from locale
-const contact = locale === 'es' ? contactEs : contactEn;
+const form = contactData?.form;
+if (!form?.contactReason?.label) {
+  throw new Error('CMS contact form required');
+}
 
 // Get localized labels for fields not in contact.json
 const countryLabel = locale === 'es' ? 'País' : 'Country';
@@ -209,7 +207,7 @@ const options = dynamicOptions[locale];
 
 <div class="bg-[#F5F5F5] rounded-2xl p-8 border border-black" transition:name="contact-form">
   <h2 class="text-black text-center md:text-2xl uppercase font-sans text-2xl font-bold mb-6">
-    {contact.form.title}
+    {form.title}
   </h2>
 
   <form class="space-y-6" id="contactForm" data-locale={locale}>
@@ -218,7 +216,7 @@ const options = dynamicOptions[locale];
     <!-- Contact Reason Dropdown -->
     <div class="min-w-0">
       <label class="block text-black uppercase font-semibold  mb-2">
-        {contact.form.contactReason.label} *
+        {form.contactReason.label} *
       </label>
 
       <!-- Hidden native select – keeps value for form submission & triggers existing JS -->
@@ -342,13 +340,13 @@ const options = dynamicOptions[locale];
     <!-- Name -->
     <div class="min-w-0">
       <label class="block text-black uppercase font-semibold mb-2">
-        {contact.form.fullName.label} *
+        {form.fullName.label} *
       </label>
       <input 
         type="text" 
         name="name" 
         required
-        placeholder={contact.form.fullName.placeholder}
+        placeholder={form.fullName.placeholder}
         class="w-full font-semibold uppercase placeholder:text-gray-400 flex justify-center text-black items-center gap-5 p-[15px_20px] border-[1.5px] border-black rounded-full bg-[#F5F5F5] focus:text-black focus:bg-white focus:ring-2 focus:ring-primary focus:border-transparent transition-all"
       />
     </div>
@@ -359,13 +357,13 @@ const options = dynamicOptions[locale];
     <!-- Email -->
     <div class="min-w-0">
       <label class="block text-black uppercase font-semibold mb-2">
-        {contact.form.email.label} *
+        {form.email.label} *
       </label>
       <input 
         type="email" 
         name="email" 
         required
-        placeholder={contact.form.email.placeholder}
+        placeholder={form.email.placeholder}
         class="w-full px-4 py-3 placeholder:text-gray-400 bg-[#F5F5F5] text-black uppercase border-[1.5px] border-black rounded-full focus:text-black focus:bg-white focus:ring-2 focus:ring-primary focus:border-transparent transition-all"
       />
     </div>
@@ -373,12 +371,12 @@ const options = dynamicOptions[locale];
     <!-- Phone -->
     <div class="min-w-0">
       <label class="block text-black uppercase font-semibold mb-2">
-        {contact.form.phone.label}
+        {form.phone.label}
       </label>
       <input 
         type="number" 
         name="phone" 
-        placeholder={contact.form.phone.placeholder}
+        placeholder={form.phone.placeholder}
         class="w-full px-4 py-3 border-[1.5px] border-black rounded-full placeholder:text-gray-400 bg-[#F5F5F5] text-black focus:text-black focus:bg-white focus:ring-2 focus:ring-primary focus:border-transparent transition-all"
       />
     </div>
@@ -388,13 +386,13 @@ const options = dynamicOptions[locale];
   <div class="flex flex-col md:flex-row gap-6">
     <div class="flex-1">
       <label class="block text-black uppercase font-semibold mb-2">
-        {contact.form.message.label} *
+        {form.message.label} *
       </label>
       <textarea 
         name="message" 
         required
         rows="4"
-        placeholder={contact.form.message.placeholder}
+        placeholder={form.message.placeholder}
         class="w-full px-4 py-3 border-[1.5px] border-black rounded-2xl bg-[#F5F5F5] text-black placeholder:text-gray-400 focus:text-black focus:bg-white focus:ring-2 focus:ring-primary focus:border-transparent transition-all resize-none"
       ></textarea>
     </div>
@@ -412,7 +410,7 @@ const options = dynamicOptions[locale];
       id="submitButton"
       class="w-full py-3 px-6 bg-[#1115DB] text-white rounded-[100px] font-bold text-2xl hover:bg-primary-dark transition-all"
     >
-      {contact.form.submit}
+      {form.submit}
     </button>
   </div>
 </form>

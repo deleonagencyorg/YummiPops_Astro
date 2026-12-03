@@ -2,7 +2,7 @@
 import GoogleTagManager from '../components/common/GoogleTagManager.astro';
 import GoogleTagManagerNoscript from '../components/common/GoogleTagManagerNoscript.astro';
 import Favicon from '../components/Favicon.astro';
-import { type Locale } from '../i18n/i18n';
+import { getCurrentCommonTexts, type Locale } from '../i18n/i18n';
 import Header from '../components/common/Header/index.astro';
 import Footer from '../components/common/Footer/index.astro';
 import MobileMenu from '../components/common/MobileMenu/index.astro';
@@ -28,6 +28,7 @@ const pathSegments = Astro.url.pathname.split('/');
 const langFromUrl = pathSegments[1] as Locale;
 const validLocales: Locale[] = ['es', 'en'];
 const currentLang = validLocales.includes(langFromUrl) ? langFromUrl : 'es';
+const commonTextsJson = JSON.stringify(getCurrentCommonTexts(currentLang)).replace(/</g, '\\u003c');
 
 const { pathname } = Astro.url;
 const shouldHideHeader = pathname.startsWith('/es/resultados') || pathname.startsWith('/en/results');
@@ -45,6 +46,12 @@ if (headerColors) {
 ---
 <html lang={currentLang}>
   <head>
+    <script is:inline define:vars={{ currentLang, commonTextsJson }}>
+      const parsedCommonTexts = JSON.parse(commonTextsJson);
+      window.__cmsCommonTexts ??= {};
+      window.__cmsCommonTexts[currentLang] = parsedCommonTexts;
+      window.__cmsCommonLocale = currentLang;
+    </script>
     <Favicon />
     <GoogleTagManager />
     

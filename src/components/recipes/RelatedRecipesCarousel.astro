@@ -33,7 +33,7 @@ const currentLang = getLocale();
           <div class="swiper-slide h-auto">
             <div class="h-full">
               <RecipeCard
-                image={recipe.image || '/images/recipes/placeholder.jpg'}
+                image={recipe.image || ''}
                 title={recipe.title}
                 time={`${recipe.preparation_time}MIN`}
                 id={recipe.id}

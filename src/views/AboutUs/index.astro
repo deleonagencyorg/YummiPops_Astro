@@ -1,6 +1,7 @@
 ---
 import Layout from '../../layouts/MainLayout.astro';
 import { t, getLocale } from '../../i18n/i18n';
+import { timelineOr } from '../../services/api/catalog';
 import type { Locale } from '../../i18n/i18n';
 import type { HeaderColorConfig } from '../../config/headerColors';
 import Breadcrumb from '../../components/common/Breadcrumb/Breadcrumb.astro';
@@ -28,7 +29,7 @@ const aboutUsContent = t('', { namespace: 'aboutus', locale: currentLang }) || {
 const historyTitle = aboutUsContent.title;
 const historySubtitle = aboutUsContent.subtitle;
 const historyIntro = aboutUsContent.intro;
-const historyItems = aboutUsContent.items;
+const historyItems = await timelineOr(currentLang, aboutUsContent.items);
 const historyConclusion = aboutUsContent.conclusion;
 
 // Video and image URLs for hero section

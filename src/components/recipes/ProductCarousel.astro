@@ -1,6 +1,6 @@
 ---
+import { getAllProducts } from '../../services/api/products';
 // ProductCarousel.astro - Carousel de productos para recetas
-import { getLocale } from '../../i18n/i18n';
 
 interface ProductItem {
   id: string;
@@ -17,17 +17,8 @@ interface Props {
 
 const { productSlugs, currentLang } = Astro.props;
 
-// Cargar productos desde products.json según el idioma
-const productModules = import.meta.glob<{ default: { items: ProductItem[] } }>('../../locales/*/products.json');
-const allProducts: ProductItem[] = [];
+const allProducts = await getAllProducts(currentLang);
 
-for (const path in productModules) {
-  const lang = path.split('/')[3];
-  if (lang === currentLang) {
-    const mod = await productModules[path]();
-    allProducts.push(...(mod.default.items || []));
-  }
-}
 
 // Filtrar productos que coincidan con los slugs de la receta
 const recipeProducts = productSlugs

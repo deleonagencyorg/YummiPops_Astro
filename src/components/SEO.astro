@@ -17,8 +17,8 @@ const meta = t('meta', { namespace: 'common', locale: currentLang }) as any;
 const socialMedia = t('social_media', { namespace: 'common', locale: currentLang }) as any;
 
 // Default values
-const pageTitle = title || meta.home.title;
-const pageDescription = description || meta.home.description;
+const pageTitle = title || meta?.home?.title || '';
+const pageDescription = description || meta?.home?.description || '';
 const pageImage = imageUrl || 'https://snack.yummiespromociones.com/SnacksyummiesAssets/logo-pops2.webp';
 const pageUrl = canonicalUrl || `https://yummipops.com/${currentLang}`;
 

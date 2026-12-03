@@ -1,7 +1,8 @@
 ---
 // src/pages/[lang]/[pageSlug].astro
 import { routesConfig, findRouteBySlug } from '../../config/routes';
-import { setLocale, t, type Locale } from '../../i18n/i18n';
+import { recipesOr } from '../../services/api/catalog';
+import { cmsText, setLocale, type Locale } from '../../i18n/i18n';
 import MainLayout from '../../layouts/MainLayout.astro';
 import RecipeDetail from '../../views/Recipes/Detail/index.astro';
 
@@ -65,7 +66,7 @@ if (urlParts.length === 3) {
     
     try {
       // Cargar datos de recetas directamente
-      const allRecipes = t('items', { namespace: 'recipes', locale: langCode as Locale }) || [];
+      const allRecipes = await recipesOr(langCode);
       console.log(`Total de recetas cargadas: ${allRecipes.length}`);
       console.log('IDs de recetas disponibles:', allRecipes.map((r: any) => r.id));
       
@@ -137,13 +138,13 @@ if (!isRecipeDetail) {
     return Astro.redirect(`/${lang}/404`);
   }
 
-  pageTitle = currentRoute.metaTitleKey ? t(currentRoute.metaTitleKey) : 'Page';
-  pageDescription = currentRoute.metaDescriptionKey ? t(currentRoute.metaDescriptionKey) : '';
+  pageTitle = (currentRoute.metaTitleKey ? cmsText(currentRoute.metaTitleKey, lang) : '') || 'Page';
+  pageDescription = currentRoute.metaDescriptionKey ? cmsText(currentRoute.metaDescriptionKey, lang) : '';
 }
 ---
 
 {isRecipeDetail && (
-  <MainLayout title={recipeData.title ?? ''} description="">
+  <MainLayout title={recipeData.title ?? ''} description={recipeData.description ?? ''}>
     <RecipeDetail currentLang={langCode as Locale} recipeId={recipeId} />
   </MainLayout>
 )}

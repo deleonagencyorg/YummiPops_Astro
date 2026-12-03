@@ -1,26 +1,16 @@
 ---
+import { recipesOr } from '../../../services/api/catalog';
 // src/pages/[lang]/recetas/[recipeId].astro
 import { t, setLocale, type Locale } from '../../../i18n/i18n';
 import MainLayout from '../../../layouts/MainLayout.astro';
 import RecipeDetail from '../../../views/Recipes/Detail/index.astro';
 
 export async function getStaticPaths() {
-  const paths: any[] = [];
-  const locale = 'es';
-  // Cargar recetas desde archivos JSON con glob estático
-  const modules = import.meta.glob('../../../locales/es/recipes/*.json', { eager: true });
-  const files = Object.values(modules) as any[];
-  console.log(`Encontradas ${files.length} recetas para idioma ${locale}`);
-  for (const mod of files) {
-    const recipe = (mod as any).default;
-    if (!recipe?.id) continue;
-    paths.push({
-      params: { lang: locale, recipeId: recipe.id },
-      props: { recipe, currentLang: locale }
-    });
-  }
-  console.log(`Generadas ${paths.length} rutas de recetas en español`);
-  return paths;
+  const recipes = await recipesOr('es');
+  return recipes.filter((recipe) => recipe?.id).map((recipe) => ({
+    params: { lang: 'es', recipeId: recipe.id },
+    props: { recipe, currentLang: 'es' },
+  }));
 }
 
 const { recipe, currentLang } = Astro.props;

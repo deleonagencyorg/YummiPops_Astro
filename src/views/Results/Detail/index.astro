@@ -1,4 +1,5 @@
 ---
+import { productsOr } from '../../../services/api/catalog';
 // src/views/Products/Detail/index.astro
 import { t } from '../../../i18n/i18n';
 import type { Locale } from '../../../i18n/i18n';
@@ -46,7 +47,7 @@ interface Product {
 const { currentLang, productId } = Astro.props;
 
 // Obtener datos desde traducciones
-const products = t('items', { namespace: 'products', locale: currentLang as Locale }) || [];
+const products = await productsOr(currentLang);
 const product = products.find((item: Product) => item.id === productId);
 const recipesAssets = t('', { namespace: 'recipes', locale: currentLang }) || {};
 
@@ -72,7 +73,7 @@ const safeProduct: Product = {
 };
 
 // Obtener todos los productos como un array
-const productsData = t('items', { locale: currentLang, namespace: 'products' }) || [];
+const productsData = await productsOr(currentLang);
 const allProductsArray = Array.isArray(productsData) ? productsData : [];
 
 // Filtrar productos relacionados - simplificado para evitar errores

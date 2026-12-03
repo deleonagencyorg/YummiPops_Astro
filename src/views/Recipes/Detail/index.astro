@@ -1,9 +1,9 @@
 ---
+import { productsOr, recipesOr } from '../../../services/api/catalog';
 // src/views/Recipes/Detail/index.astro
 import './styles.css';
 import LazyImage from '../../../components/common/LazyImage.astro';
 import RecipeCard from '../../../components/recipes/RecipeCard.astro';
-import { t, getLocale } from '../../../i18n/i18n';
 import ShareButton from '../../../components/common/ShareButton.astro';
 import ShareModal from '../../../components/common/ShareModal.astro';
 import VideoModal from '../../../components/common/VideoModal.astro';
@@ -26,16 +26,7 @@ interface RecipeItem {
 
 const { currentLang, recipeId } = Astro.props;
 
-// Import all recipe files
-const recipeModules = import.meta.glob<{ default: RecipeItem }>("../../../locales/*/recipes/*.json");
-const allRecipes: RecipeItem[] = [];
-for (const path in recipeModules) {
-  const lang = path.split('/')[4];
-  if (lang === currentLang) {
-    const mod = await recipeModules[path]();
-    allRecipes.push(mod.default);
-  }
-}
+const allRecipes = await recipesOr(currentLang);
 
 function toDate(s?: string) {
   if (!s) return 0;
@@ -58,9 +49,8 @@ if (!recipe) {
 }
 
 // Load products using t() function
-const products = t('items', { namespace: 'products', locale: currentLang }) || [];
+const products = await productsOr(currentLang);
 
-// Textos
 const backText = currentLang === 'es' ? 'Volver a recetas' : 'Back to recipes';
 const shareText = currentLang === 'es' ? 'Compartir' : 'Share';
 const copyLinkText = currentLang === 'es' ? 'Copiar link' : 'Copy link';
@@ -72,6 +62,8 @@ const chefTipsTitle = currentLang === 'es' ? 'Tips del Chef' : 'Chef Tips';
 const similarRecipesTitle = currentLang === 'es' ? 'Recetas similares' : 'Similar recipes';
 const viewAllButton = currentLang === 'es' ? 'Ver todo' : 'See all';
 const perfectIngredientText = currentLang === 'es' ? 'El ingrediente perfecto para esta receta' : 'The perfect ingredient for this recipe';
+const servingsLabel = currentLang === 'es' ? 'porciones' : 'servings';
+const playLabel = currentLang === 'es' ? 'Reproducir video' : 'Play video';
 
 function formatTime(minutes: number): string {
   const hours = Math.floor(minutes / 60);
@@ -90,11 +82,10 @@ const productSlug = Array.isArray(recipe.product) ? recipe.product[0] : recipe.p
 // Find product data from products array
 const productData = products.find((item: any) => item.id === productSlug) || null;
 
-// Chef tips (si no existen en recipe, usar valores por defecto)
 const chefTips = recipe.chef_tips || [
   currentLang === 'es' ? 'Usa Yummi Pops para un toque extra crujiente' : 'Use Yummi Pops for an extra crunchy touch',
   currentLang === 'es' ? 'Tamiza bien la harina para evitar grumos' : 'Sift the flour well to avoid lumps',
-  currentLang === 'es' ? 'No sobre mezcles para mantener la textura' : 'Don\'t overmix to maintain texture'
+  currentLang === 'es' ? 'No sobre mezcles para mantener la textura' : 'Don\'t overmix to maintain texture',
 ];
 
 // Numero de porsiones
@@ -140,7 +131,7 @@ const servingsCount = (recipe.servings !== undefined && recipe.servings !== null
           <svg class="w-5 h-5 text-[#F9A825]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"/>
           </svg>
-          <span class="font-medium">{servingsCount ? `${servingsCount} ${currentLang === 'es' ? 'porciones' : 'servings'}` : (currentLang === 'es' ? 'porciones' : 'servings')}</span>
+          <span class="font-medium">{servingsCount ? `${servingsCount} ${servingsLabel}` : servingsLabel}</span>
         </div>
 
         <!-- Difficulty -->
@@ -148,7 +139,7 @@ const servingsCount = (recipe.servings !== undefined && recipe.servings !== null
           <svg class="w-5 h-5 text-[#F9A825]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/>
           </svg>
-          <span class="font-medium">{recipe.difficulty || (currentLang === 'es' ? 'Fácil' : 'Easy')}</span>
+          <span class="font-medium">{recipe.difficulty}</span>
         </div>
       </div>
 
@@ -189,7 +180,7 @@ const servingsCount = (recipe.servings !== undefined && recipe.servings !== null
                 type="button"
                 data-video={recipe.video}
                 class="absolute inset-0 flex items-center justify-center bg-black/30 hover:bg-black/40 transition-colors rounded-3xl cursor-pointer z-10"
-                aria-label={currentLang === 'es' ? 'Reproducir video' : 'Play video'}
+                aria-label={playLabel}
               >
                 <span class="w-16 h-16 rounded-full bg-[#F9A825] flex items-center justify-center shadow-lg hover:scale-105 transition-transform">
                   <svg class="w-7 h-7 text-white ml-1" fill="currentColor" viewBox="0 0 24 24">
@@ -259,7 +250,7 @@ const servingsCount = (recipe.servings !== undefined && recipe.servings !== null
               />
               {productData.isnew && (
                 <img 
-                  src="/images/new-badge.png" 
+                  src={currentLang === 'es' ? 'https://snack.yummiespromociones.com/SnacksyummiesAssets/NUEVO.webp' : 'https://snack.yummiespromociones.com/SnacksyummiesAssets/NEW.webp'} 
                   alt="NEW" 
                   class="product-new-badge"
                 />
@@ -275,7 +266,7 @@ const servingsCount = (recipe.servings !== undefined && recipe.servings !== null
             </p>
 
             <a 
-              href={`/${currentLang}/productos/${productData.id}`}
+              href={`/${currentLang}/${currentLang === 'es' ? 'productos' : 'products'}/${productData.id}`}
               class="block w-full bg-white text-blue-600 text-center font-bold py-3 rounded-[10px] hover:bg-gray-100 transition-colors"
             >
               {viewProductButton}
@@ -283,7 +274,7 @@ const servingsCount = (recipe.servings !== undefined && recipe.servings !== null
           </div>
         )}
 
-        <!-- Tips del Chef Card -->
+        {chefTips.length > 0 && (
         <div class="bg-[#FFF9E6] rounded-3xl p-6">
           <div class="flex items-center gap-3 mb-4">
             <svg class="w-8 h-8 text-[#F9A825]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -305,6 +296,7 @@ const servingsCount = (recipe.servings !== undefined && recipe.servings !== null
             ))}
           </ul>
         </div>
+        )}
 
       </div>
     </div>
@@ -327,11 +319,11 @@ const servingsCount = (recipe.servings !== undefined && recipe.servings !== null
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {relatedRecipes.map((relatedRecipe: RecipeItem) => (
             <RecipeCard
-              image={relatedRecipe.image || '/images/recipes/placeholder.jpg'}
+              image={relatedRecipe.image || ''}
               title={relatedRecipe.title}
               time={`${relatedRecipe.preparation_time}MIN`}
               id={relatedRecipe.id}
-              difficulty={relatedRecipe.difficulty || (currentLang === 'es' ? 'Fácil' : 'Easy')}
+              difficulty={relatedRecipe.difficulty || ''}
               product={Array.isArray(relatedRecipe.product) ? relatedRecipe.product[0] : relatedRecipe.product}
               video={(relatedRecipe as any).video}
             />

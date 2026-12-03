@@ -1,30 +1,28 @@
 ---
-// src/components/pages/ProductsPage.astro
-import { t } from '../../i18n/i18n';
-import type { Locale } from '../../i18n/i18n';
-import { getLocale } from '../../i18n/i18n';
+import { productsOr } from '../../services/api/catalog';
+import { t, getLocale } from '../../i18n/i18n';
 import './styles.css';
 
 const currentLang = getLocale();
-const products = t('items', { namespace: 'products', locale: currentLang });
-const categories = t('categories', { namespace: 'products', locale: currentLang });
-
-// Obtener categorías únicas de los productos
-const uniqueCategories = Object.keys(categories);
+const products = await productsOr(currentLang);
+const categories = (t('categories', { namespace: 'products', locale: currentLang }) || {}) as Record<string, string>;
+const newBadge = currentLang === 'es'
+  ? 'https://snack.yummiespromociones.com/SnacksyummiesAssets/NUEVO.webp'
+  : 'https://snack.yummiespromociones.com/SnacksyummiesAssets/NEW.webp';
 ---
 
 <div class="bg-white py-12">
   
   <div class="container mx-auto px-4">
-    <h1 class="text-4xl font-bold text-center mb-4">{t('page.title', { namespace: 'products' })}</h1>
-    <p class="text-lg text-gray-600 text-center mb-10 max-w-3xl mx-auto">{t('page.description', { namespace: 'products' })}</p>
+    <h1 class="text-4xl font-bold text-center mb-4">{t('page.title', { namespace: 'products', locale: currentLang })}</h1>
+    <p class="text-lg text-gray-600 text-center mb-10 max-w-3xl mx-auto">{t('page.description', { namespace: 'products', locale: currentLang })}</p>
     
     <!-- Filtro de categorías (mantener por compatibilidad) -->
     <div class="flex flex-wrap justify-center mb-8 gap-2">
       <button type="button" class="category-filter active" data-category="all">
         {categories.all}
       </button>
-      {['nacho','palomitas'].map((category) => (
+      {['nacho', 'palomitas'].map((category) => (
         <button type="button" class="category-filter" data-category={category}>
           {categories[category]}
         </button>
@@ -32,13 +30,12 @@ const uniqueCategories = Object.keys(categories);
     </div>
 
     {products.length === 0 ? (
-      <p class="text-center text-gray-500">{t('page.no_products', { namespace: 'products' })}</p>
+      <p class="text-center text-gray-500">{t('page.no_products', { namespace: 'products', locale: currentLang })}</p>
     ) : (
       <div id="products-grid">
-        {['nacho','palomitas'].map((cat) => {
-          const catProducts = products.filter((p: any) => p.category === cat);
+        {['nacho', 'palomitas'].map((cat) => {
+          const catProducts = products.filter((p: any) => String(p.category || '').toLowerCase() === cat);
           if (!catProducts || catProducts.length === 0) return null;
-          // Determinar id de ancla según idioma
           const sectionId = currentLang === 'es' ? cat : (cat === 'palomitas' ? 'popcorn' : cat);
           return (
             <section id={sectionId} class="mb-12">
@@ -55,7 +52,7 @@ const uniqueCategories = Object.keys(categories);
                       />
                       {product.isnew && (
                         <img 
-                          src={currentLang === 'es' ? 'https://snack.yummiespromociones.com/SnacksyummiesAssets/NUEVO.webp' : 'https://snack.yummiespromociones.com/SnacksyummiesAssets/NEW.webp'}
+                          src={newBadge}
                           alt="NEW"
                           class="product-new-badge"
                         />
@@ -70,7 +67,7 @@ const uniqueCategories = Object.keys(categories);
                           href={`/${currentLang}/productos/${product.id}`} 
                           class="inline-block bg-yellow-500 hover:bg-yellow-600 text-white py-2 px-4 rounded-md transition-colors duration-300"
                         >
-                          {t('page.view_details', { namespace: 'products' })}
+                          {t('page.view_details', { namespace: 'products', locale: currentLang })}
                         </a>
                       </div>
                     </div>
@@ -88,13 +85,6 @@ const uniqueCategories = Object.keys(categories);
 <script>
   // Fix para las imágenes que no cargan
 document.addEventListener('DOMContentLoaded', () => {
-  const images = document.querySelectorAll('img');
-  images.forEach(img => {
-    img.addEventListener('error', function() {
-      this.src = '/images/products/placeholder.jpg';
-    });
-  });
-  
   // Filtro de categorías
   const filterButtons = document.querySelectorAll('.category-filter');
   const productCards = document.querySelectorAll('.product-card');

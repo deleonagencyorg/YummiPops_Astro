@@ -1,6 +1,7 @@
 ---
 import LazyImage from '../LazyImage.astro';
-import { t, type Locale } from '../../../i18n/i18n';
+import type { Locale } from '../../../i18n/i18n';
+import { getSocialMediaLinks } from '../../../services/api/social-media';
 
 export interface SocialMedia {
   name: string;
@@ -24,9 +25,7 @@ const alignmentClasses = centered
   : 'md:mx-0 md:justify-start';
 
 // Obtener los datos de social media (url y alt) desde los archivos de traducción
-const socialMediaObj = t('social_media', { namespace: 'common', locale: currentLang });
-// Convertir el objeto de redes sociales en un array para poder iterarlo
-const socialMedia = socialMediaObj ? Object.values(socialMediaObj) as SocialMedia[] : [];
+const socialMedia = await getSocialMediaLinks(currentLang);
 ---
 
 <div class={`flex flex-row space-x-4 ${alignmentClasses} ${className}`}>

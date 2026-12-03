@@ -17,7 +17,8 @@ import QuizModal from '../../components/quiz/QuizModal.astro';
 import './styles.css';
 
 // i18n and Data Imports
-import { t, getLocale } from '../../i18n/i18n';
+import { t, cmsText, getLocale } from '../../i18n/i18n';
+import { bannersOr, productsOr, socialOf } from '../../services/api/catalog';
 import { InstagramEmbed } from 'react-social-media-embed';
 
 
@@ -31,13 +32,12 @@ const { loading = false } = Astro.props;
 // Language and Data Setup
 const currentLang = getLocale();
 const homeAssets = t('home', { namespace: 'common', locale: currentLang }) || {};
-const recipesAssets = t('', { namespace: 'recipes', locale: currentLang }) || {};
 const galleryAssets = t('', { namespace: 'gallery', locale: currentLang }) || {};
 const aboutAssets = t('', { namespace: 'aboutus', locale: currentLang }) || {};
 const brandsAssets = t('', { namespace: 'brands', locale: currentLang }) || {};
 const cardQuizAssets = t('cardQuiz', { namespace: 'common', locale: currentLang }) || {};
 const newsAssets =  t('', { namespace: 'news', locale: currentLang }) || {};
-const products = t('items', { namespace: 'products', locale: currentLang }) || [];
+const products = await productsOr(currentLang);
 const textHome = t('home.text_home', { namespace: 'common', locale: currentLang }) || {};
 const cardVideo = t('cardVideo', { namespace: 'common', locale: currentLang }) || {};
 const brandsList = brandsAssets.brands || [];
@@ -51,9 +51,9 @@ const yummiPopProducts = zibasBrand?.products || [];
 
 // Taejetas de productos home
 const allProducts = products || [];
-const nachoProducts = allProducts.filter((p: any) => p.category === 'nacho');
-const palomitasProducts = allProducts.filter((p: any) => p.category === 'palomitas');
 
+const nachoProducts = allProducts.filter((product: any) => String(product.category || '').toLowerCase() === 'nacho');
+const palomitasProducts = allProducts.filter((product: any) => String(product.category || '').toLowerCase() === 'palomitas');
 const categoryCards: any[] = [];
 if (nachoProducts.length > 0) {
   categoryCards.push({
@@ -64,7 +64,7 @@ if (nachoProducts.length > 0) {
     imagethree: nachoProducts[2]?.image,
     background_color: nachoProducts[0].background_color || '#36D86E',
     badge_icon: 'https://snack.yummiespromociones.com/SnacksyummiesAssets/nunca-fritos.webp',
-    anchorLink: `/${currentLang}/${currentLang === 'es' ? 'productos' : 'products'}#nacho`
+    anchorLink: `/${currentLang}/${currentLang === 'es' ? 'productos' : 'products'}#nacho`,
   });
 }
 if (palomitasProducts.length > 0) {
@@ -76,23 +76,28 @@ if (palomitasProducts.length > 0) {
     imagethree: palomitasProducts[2]?.image,
     background_color: palomitasProducts[0].background_color || '#0082C8',
     badge_icon: 'https://snack.yummiespromociones.com/SnacksyummiesAssets/grasas-trans.webp',
-    anchorLink: `/${currentLang}/${currentLang === 'es' ? 'productos' : 'products'}#${currentLang === 'es' ? 'palomitas' : 'popcorn'}`
+    anchorLink: `/${currentLang}/${currentLang === 'es' ? 'productos' : 'products'}#${currentLang === 'es' ? 'palomitas' : 'popcorn'}`,
   });
 }
 
-const commonAssets = t('assets.slider', { namespace: 'common', locale: currentLang }) || [];
-const slides = Array.isArray(commonAssets)
-  ? commonAssets
-    .filter(asset => asset && typeof asset === 'object' && asset.desktop && asset.mobile)
-    .map(asset => ({
-      desktop: asset.desktop,
-      mobile: asset.mobile,
-      alt: asset.alt || "Yummi Pops",
-      title: asset.title || '',
-      subtitle: asset.description || '',
-      link: asset.url || asset.link || ''
-    }))
-  : [];
+const slides = await bannersOr<{
+  id?: string;
+  desktop: string;
+  mobile: string;
+  alt?: string;
+  link?: string;
+  url?: string;
+}>(currentLang);
+const banners = slides
+  .filter((slide) => slide.desktop || slide.mobile)
+  .map((slide) => ({
+    id: slide.id,
+    href: slide.link || slide.url || '',
+    desktopImg: slide.desktop || slide.mobile,
+    mobileImg: slide.mobile || slide.desktop,
+    alt: slide.alt || '',
+  }));
+const socialLinks = (await socialOf(currentLang)).filter((link) => link.url && link.iconUrl);
 
 // Load latest blog posts by current language from markdown
 const blogModules = import.meta.glob('../../locales/*/blog/*.md');
@@ -131,6 +136,8 @@ const featuredLabel = currentLang==='es' ? 'DESTACADOS' : 'FEATURED';
     <div class="relative w-full overflow-hidden">
       <VideoCarousel 
         textHome={textHome} 
+        banners={banners}
+        socialLinks={socialLinks}
         currentLang={currentLang}
       />
     </div>
@@ -143,9 +150,7 @@ const featuredLabel = currentLang==='es' ? 'DESTACADOS' : 'FEATURED';
         style="background: linear-gradient(to bottom, #FAF0D5 0%, #FAF0D5 25%, white 25%, white 100%);"
       >
         <div class="relative z-30">
-          <ProductsCarousel 
-            products={categoryCards}
-          />
+          <ProductsCarousel products={categoryCards} />
         </div>
     
         {/* SVG posicionado abajo a la derecha */}
@@ -165,17 +170,11 @@ const featuredLabel = currentLang==='es' ? 'DESTACADOS' : 'FEATURED';
       </div>
     </section>
 
-    <!-- <section class="z-30">
-      <CardVideo 
-        cardVideo={cardVideo}
-      />
-    </section> -->
-    
     <!-- Sección de recetas con carrusel -->
     <section id="recipes" class="w-full pt-0 pb-0 !bg-white" transition:animate="slide">
       <div class="relative z-10 w-full mb-0">
         <RecipesCarousel 
-          title={recipesAssets.home?.title || 'DESCUBRE NUEVOS SABORES CON NUESTRAS'}
+          title={cmsText('recipes.home.title', currentLang) || 'DESCUBRE NUEVOS SABORES CON NUESTRAS'}
           detail={false}
         />
       </div>

@@ -1,42 +1,28 @@
 ---
-import { getLocale } from '../../../i18n/i18n';
-
 interface NewsletterInterface {
     title?: string;
     titleHighlight?: string;
     description?: string;
-    placeholderEmail?: string;
+    description1?: string;
+    titleButton?: string;
     buttonText?: string;
     disclaimerText?: string;
-    backgroundColor?: string;
 }
 
 interface Props {
     newsletter: NewsletterInterface;
 }
-const currentLang = getLocale();
-
 const {
-    newsletter
+    newsletter = {},
 } = Astro.props;
 
 
-// Valores por defecto
-const defaultData = {
-    title: currentLang === 'es' ? 'Descubre antes que nadie' : 'Discover before anyone else',
-    titleHighlight: currentLang === 'es' ? 'lo nuevo de Yummi Pops' : 'the new from Yummi Pops',
-    description: currentLang === 'es' 
-        ? 'Lanzamientos, promociones especiales y contenido exclusivo para amantes del snack, directo en tu correo.' 
-        : 'Launches, special promotions and exclusive content for snack lovers, straight to your email.',
-    placeholderEmail: currentLang === 'es' ? 'Tu correo electrónico' : 'Your email address',
-    buttonText: currentLang === 'es' ? 'Recibir novedades' : 'Get updates',
-    disclaimerText: currentLang === 'es' ? 'Puedes darte de baja cuando quieras.' : 'You can unsubscribe anytime.',
-    backgroundColor: 'linear-gradient(135deg, #22c55e 0%, #16a34a 100%)'
-};
-
 const data = {
-    ...defaultData,
-    ...newsletter
+    title: newsletter.title || '',
+    titleHighlight: newsletter.titleHighlight || '',
+    description: newsletter.description || newsletter.description1 || '',
+    buttonText: newsletter.titleButton || newsletter.buttonText || '',
+    disclaimerText: newsletter.disclaimerText || '',
 };
 ---
 

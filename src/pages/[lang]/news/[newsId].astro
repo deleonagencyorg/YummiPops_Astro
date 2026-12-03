@@ -1,17 +1,18 @@
 ---
+import { newsOr } from '../../../services/api/catalog';
 // src/pages/[lang]/news/[newsId].astro
 import { t, setLocale, type Locale } from '../../../i18n/i18n';
 import MainLayout from '../../../layouts/MainLayout.astro';
 import BlogDetail from '../../../views/Blog/Detail/index.astro';
 
-export function getStaticPaths() {
+export async function getStaticPaths() {
   // Obtener todos los idiomas y noticias disponibles
   const locales = ['en'];
   const paths = [];
 
   for (const locale of locales) {
     // Obtener noticias para este idioma
-    const blogPosts = t('items', { namespace: 'news', locale: locale as Locale }) || [];
+    const blogPosts = await newsOr(locale);
     console.log(`Found ${blogPosts.length} blog posts for language ${locale}`);
     
     // Para cada noticia, crear una ruta

@@ -20,28 +20,18 @@ interface Product {
 export interface Props {
   products: Product[];
   className?: string;
+  title?: string;
+  viewAll?: string;
 }
 
+const currentLang = Astro.url.pathname.split('/')[1] === 'es' ? 'es' : 'en';
 const {
   products = [],
-  className = ''
+  className = '',
+  title = currentLang === 'es' ? 'Descubre nuestras líneas' : 'Discover our lines',
+  viewAll = currentLang === 'es' ? 'Ver todo' : 'View all',
 } = Astro.props;
-
-const currentLang = Astro.url.pathname.split('/')[1] === 'es' ? 'es' : 'en';
-
-// Textos según idioma
-const texts = {
-  es: {
-    title: 'Descubre nuestras líneas',
-    viewAll: 'Ver todo'
-  },
-  en: {
-    title: 'Discover our lines',
-    viewAll: 'View all'
-  }
-};
-
-const currentTexts = texts[currentLang as keyof typeof texts];
+const currentTexts = { title, viewAll };
 const productsItems = Array.isArray(products) ? products : [];
 
 import LazyImage from '../LazyImage.astro';

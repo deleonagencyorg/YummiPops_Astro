@@ -1,12 +1,10 @@
 ---
+import { menuOr } from '../../../services/api/catalog';
 import LanguageSwitcher from '../../i18n/LanguageSwitcher.astro';
-import { t, type Locale } from '../../../i18n/i18n';
+import { type Locale } from '../../../i18n/i18n';
 import { logos } from '../../../config/assets';
 import type { HeaderColorConfig } from '../../../config/headerColors';
 import SocialMediaIcons from '../SocialMediaIcons/index.astro';
-import productsEs from '../../../locales/es/products.json';
-import productsEn from '../../../locales/en/products.json';
-
 export interface Props {
   currentLang: Locale;
   headerColorConfig: HeaderColorConfig;
@@ -19,7 +17,7 @@ const { pathname } = Astro.url;
 const currentPath = pathname;
 
 // Obtener los datos de social media y menú desde las traducciones
-const menuItems = t('menu_items', { namespace: 'common', locale: currentLang }) as any[];
+const menuItems = await menuOr(currentLang);
 
 ---
 

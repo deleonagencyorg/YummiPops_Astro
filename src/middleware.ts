@@ -1,6 +1,8 @@
 // src/middleware.ts
 import { defineMiddleware } from 'astro:middleware';
 import { routesConfig, findRouteBySlug } from './config/routes';
+import { requestLocale } from './i18n/requestContext';
+import { getSiteTextMap } from './services/api/site-texts';
 
 // Mapeo de rutas que necesitan redirección
 const routeMappings = {
@@ -11,7 +13,7 @@ const routeMappings = {
   'yummiesone': { es: 'yummiesone', en: 'yummiesone' }
 };
 
-export const onRequest = defineMiddleware(async ({ request, redirect }, next) => {
+const handleRequest = defineMiddleware(async ({ request, redirect }, next) => {
   const url = new URL(request.url);
   const pathSegments = url.pathname.split('/').filter(Boolean);
   
@@ -77,4 +79,15 @@ export const onRequest = defineMiddleware(async ({ request, redirect }, next) =>
   }
 
   return next();
+});
+
+export const onRequest = defineMiddleware((context, next) => {
+  const [firstSegment] = context.url.pathname.split('/').filter(Boolean);
+  if (firstSegment === 'api' || firstSegment?.includes('.')) return next();
+  const locale = firstSegment === 'en' ? 'en' : 'es';
+  const requestContext = { locale };
+  return requestLocale.run(requestContext, async () => {
+    requestContext.commonTexts = await getSiteTextMap(locale);
+    return handleRequest(context, next);
+  });
 });
