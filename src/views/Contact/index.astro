@@ -30,6 +30,8 @@ const locale = currentLang || getLocale();
 
 // Get contact data from locale
 const contact = locale === 'es' ? contactEs : contactEn;
+const mapsApiKey = (import.meta.env.PUBLIC_MAPS_API_KEY || import.meta.env.PUBLIC_GOOGLE_MAPS_API_KEY || '').trim();
+const mapsId = (import.meta.env.PUBLIC_MAPS_ID || '').trim();
 
 // Meta information
 const title = contact.title;
@@ -70,7 +72,16 @@ const headerColors = {
     </div>
 
     <!-- Offices Section -->
-    <div class="mx-auto bg-blue px-4 md:px-8 py-8 z-30 relative">
+    <div
+      class="mx-auto bg-blue px-4 md:px-8 py-8 z-30 relative"
+      data-contact-offices
+      data-contact-locations={JSON.stringify(contact.offices.locations)}
+      data-maps-key={mapsApiKey}
+      data-maps-id={mapsId}
+      data-pin-background="#E92104"
+      data-pin-border="#FFFFFF"
+      data-pin-glyph="#FFFFFF"
+    >
 
       <h3 class="text-black text-2xl sm:text-3xl md:text-4xl lg:text-5xl italic font-title uppercase font-bold mb-2 text-center">
         <span class="font-title">{contact.offices.title.split(' ')[0]} {contact.offices.title.split(' ')[1]}</span>
@@ -127,26 +138,29 @@ const headerColors = {
           <!-- Map -->
           <div class="bg-gradient-to-br w-[90%] mx-auto bg-white rounded-2xl border-[2px] border-black p-6 shadow-lg mb-4">
             <div class="w-full  overflow-hidden rounded-xl" style="height: 500px;">
-              <!-- Container for all map iframes -->
-              <div id="maps-container" style="width: 100%; height: 100%;">
-                {Object.entries(contact.offices.locations).map(([countryCode, location]: [string, any], index: number) => (
-                  <div 
-                    data-map-country={countryCode}
-                    style={`width: 100%; height: 100%; ${index === 0 ? 'display: block;' : 'display: none;'}`}
-                  >
-                    <iframe
-                      src={location.mapEmbed}
-                      width="100%"
-                      height="100%"
-                      frameborder="0"
-                      allowfullscreen="allowfullscreen"
-                      aria-hidden="false"
-                      style="width: 100%; height: 100%; border: 0;"
-                      title={`${location.name} Map`}
-                    ></iframe>
-                  </div>
-                ))}
-              </div>
+              {mapsApiKey ? (
+                <div data-office-map class="h-full w-full" role="region" aria-label="Mapa de oficinas"></div>
+              ) : (
+                <div id="maps-container" style="width: 100%; height: 100%;">
+                  {Object.entries(contact.offices.locations).map(([countryCode, location]: [string, any], index: number) => (
+                    <div 
+                      data-map-country={countryCode}
+                      style={`width: 100%; height: 100%; ${index === 0 ? 'display: block;' : 'display: none;'}`}
+                    >
+                      <iframe
+                        src={location.mapEmbed}
+                        width="100%"
+                        height="100%"
+                        frameborder="0"
+                        allowfullscreen="allowfullscreen"
+                        aria-hidden="false"
+                        style="width: 100%; height: 100%; border: 0;"
+                        title={`${location.name} Map`}
+                      ></iframe>
+                    </div>
+                  ))}
+                </div>
+              )}
             </div>
           </div>
         </div>
@@ -178,6 +192,9 @@ const headerColors = {
           }
 
           function updateMapVisibility(countryCode) {
+            if (typeof window.showOfficeOnMap === 'function') {
+              window.showOfficeOnMap(countryCode);
+            }
             mapContainers.forEach(function(container) {
               container.style.display = 'none';
             });
@@ -220,6 +237,17 @@ const headerColors = {
 
         document.addEventListener('astro:page-load', initializeCountryTabs);
       })();
+    </script>
+    <script>
+      import { mountOfficeMap } from '../../components/contact/officeMap';
+
+      const bootOfficeMap = () => {
+        const root = document.querySelector('[data-contact-offices]');
+        if (root instanceof HTMLElement) mountOfficeMap(root);
+      };
+
+      document.addEventListener('astro:page-load', bootOfficeMap);
+      bootOfficeMap();
     </script>
   </div>
 </MainLayout>
