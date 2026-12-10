@@ -9,6 +9,7 @@ export interface CmsNewsItem {
   subtitle?: string;
   image?: string;
   imageMobile?: string;
+  previewImage?: string;
   video?: string;
   gallery?: string[];
   content?: string;
@@ -49,6 +50,7 @@ export interface BlogPost {
   summary?: string;
   content?: string;
   image?: string;
+  preview?: string;
   image_banner?: string;
   imageMobile?: string;
   video?: string;
@@ -69,6 +71,7 @@ export function toBlogPost(item: CmsNewsItem): BlogPost {
     summary: item.excerpt,
     content: item.content,
     image: item.image,
+    preview: item.previewImage || item.image,
     image_banner: item.image,
     imageMobile: item.imageMobile,
     video: item.video || undefined,

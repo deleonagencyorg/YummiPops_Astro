@@ -1,7 +1,8 @@
 ---
 import Layout from '../../layouts/MainLayout.astro';
 import { t, getLocale } from '../../i18n/i18n';
-import { timelineOr } from '../../services/api/catalog';
+import { getSiteTextMap, text } from '../../services/api/site-texts';
+import { getAboutTimeline } from '../../services/api/sections';
 import type { Locale } from '../../i18n/i18n';
 import type { HeaderColorConfig } from '../../config/headerColors';
 import Breadcrumb from '../../components/common/Breadcrumb/Breadcrumb.astro';
@@ -24,13 +25,19 @@ const currentLang = passedLang || getLocale();
 const title = t('about_us.title', { namespace: 'common', locale: currentLang });
 const metaDescription = t('meta.about_us.description', { namespace: 'common', locale: currentLang });
 
-// Obtener contenido de aboutus.json a través de i18n
-const aboutUsContent = t('', { namespace: 'aboutus', locale: currentLang }) || {};
-const historyTitle = aboutUsContent.title;
-const historySubtitle = aboutUsContent.subtitle;
-const historyIntro = aboutUsContent.intro;
-const historyItems = await timelineOr(currentLang, aboutUsContent.items);
-const historyConclusion = aboutUsContent.conclusion;
+const [siteTexts, timeline] = await Promise.all([
+  getSiteTextMap(currentLang),
+  getAboutTimeline(currentLang),
+]);
+const historyTitle = text(siteTexts, 'about_us.title');
+const historySubtitle = text(siteTexts, 'about_us.subtitle');
+const historyIntro = text(siteTexts, 'about_us.intro');
+const historyConclusion = text(siteTexts, 'about_us.conclusion');
+const historyItems = timeline.map((item) => ({
+  year: item.year || item.title,
+  image: item.imageUrl,
+  text: item.text,
+}));
 
 // Video and image URLs for hero section
 const videoUrl = 'https://snack.yummiespromociones.com/SnacksyummiesAssets/YUMMIES_INSTITUCIONAL_1920X1080.webm';

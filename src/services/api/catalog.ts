@@ -28,6 +28,7 @@ export async function newsOr(locale: string): Promise<any[]> {
     slug: item.slug || item.id,
     published_date: item.publishedAt ? String(item.publishedAt).slice(0, 10) : '',
     image: typeof item.image === 'string' ? item.image : '',
+    preview: item.previewImage || (typeof item.image === 'string' ? item.image : ''),
   }));
 }
 

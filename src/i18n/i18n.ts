@@ -8,8 +8,6 @@ import esNewProducts from '../locales/es/newproducts.json';
 import enNewProducts from '../locales/en/newproducts.json';
 import esGallery from '../locales/es/gallery.json';
 import enGallery from '../locales/en/gallery.json';
-import esAboutUs from '../locales/es/aboutus.json';
-import enAboutUs from '../locales/en/aboutus.json';
 import esBlog from '../locales/es/blog.json';
 import enBlog from '../locales/en/blog.json';
 
@@ -19,7 +17,6 @@ const localTranslations = {
     brands: esBrands,
     newproducts: esNewProducts,
     gallery: esGallery,
-    aboutus: esAboutUs,
     blog: esBlog,
   },
   en: {
@@ -27,7 +24,6 @@ const localTranslations = {
     brands: enBrands,
     newproducts: enNewProducts,
     gallery: enGallery,
-    aboutus: enAboutUs,
     blog: enBlog,
   },
 } as const;
