@@ -2,6 +2,7 @@ import { cmsConfig } from './config';
 
 const CMS_URL = cmsConfig.url;
 const CMS_TOKEN = cmsConfig.token;
+const CMS_ENVIRONMENT = cmsConfig.cmsEnvironment;
 
 export const cmsClient = {
   async get<T>(endpoint: string, params: Record<string, string | number | boolean> = {}): Promise<T> {
@@ -23,6 +24,12 @@ export const cmsClient = {
       headers: {
         Authorization: `Bearer ${CMS_TOKEN}`,
         'Content-Type': 'application/json',
+        ...(CMS_ENVIRONMENT
+          ? {
+              'X-CMS-Environment': CMS_ENVIRONMENT,
+              ...(cmsConfig.siteId ? { 'X-CMS-Site': cmsConfig.siteId } : {}),
+            }
+          : {}),
       },
     });
 

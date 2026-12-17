@@ -3,6 +3,7 @@ export const cmsConfig = {
   token: import.meta.env.PUBLIC_CMS_TOKEN as string | undefined,
   siteId: import.meta.env.PUBLIC_CMS_SITE_ID as string | undefined,
   brandSlug: (import.meta.env.PUBLIC_CMS_BRAND_SLUG as string | undefined) || 'yummipops',
+  cmsEnvironment: (import.meta.env.PUBLIC_CMS_ENVIRONMENT as string | undefined)?.trim() || undefined,
 };
 
 export type CmsQueryParams = Record<string, string | number | boolean | undefined>;
