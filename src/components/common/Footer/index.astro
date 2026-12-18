@@ -5,6 +5,7 @@ import { logos } from '../../../config/assets';
 import './styles.css';
 import Skeleton from './Skeleton.astro';
 import LazyImage from '../LazyImage.astro';
+import Flag from './Flag.astro';
 
 export interface Props {
   currentLang: Locale;
@@ -191,27 +192,27 @@ const privacyText = currentLang === 'es' ? 'Política de privacidad' : 'Privacy 
             <h4 class="text-center font-semibold">{contactTitle}</h4>
             <div class="grid grid-cols-2 gap-2 md:gap-3">
               <div class="flex items-center justify-center gap-1">
-                <span>🇭🇳</span>
+                <Flag code="hn" label="Honduras" class="inline-block w-[1.25em] h-[0.85em] shrink-0" />
                 <span class="whitespace-nowrap">+504 2275-3370</span>
               </div>
               <div class="flex items-center justify-center gap-1">
-                <span>🇬🇹</span>
+                <Flag code="gt" label="Guatemala" class="inline-block w-[1.25em] h-[0.85em] shrink-0" />
                 <span class="whitespace-nowrap">+502 2502-7050</span>
               </div>
               <div class="flex items-center justify-center gap-1">
-                <span>🇸🇻</span>
+                <Flag code="sv" label="El Salvador" class="inline-block w-[1.25em] h-[0.85em] shrink-0" />
                 <span class="whitespace-nowrap">+503 2510-8300</span>
               </div>
               <div class="flex items-center justify-center gap-1">
-                <span>🇳🇮</span>
+                <Flag code="ni" label="Nicaragua" class="inline-block w-[1.25em] h-[0.85em] shrink-0" />
                 <span class="whitespace-nowrap">+505 2251-4069</span>
               </div>
               <div class="flex items-center justify-center gap-1">
-                <span>🇨🇷</span>
+                <Flag code="cr" label="Costa Rica" class="inline-block w-[1.25em] h-[0.85em] shrink-0" />
                 <span class="whitespace-nowrap">+506 2234-7363</span>
               </div>
               <div class="flex items-center justify-center gap-1">
-                <span>🇩🇴</span>
+                <Flag code="do" label="República Dominicana" class="inline-block w-[1.25em] h-[0.85em] shrink-0" />
                 <span class="whitespace-nowrap">+1 809 473-1212</span>
               </div>
             </div>
