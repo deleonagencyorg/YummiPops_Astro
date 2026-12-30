@@ -29,6 +29,17 @@ interface Props {
 }
 
 const { banners = [], socialLinks = [], currentLang: currentLangProp } = Astro.props;
+const primarySocialPlatforms = new Set(['instagram', 'facebook', 'youtube']);
+const homeSocialLinks = socialLinks.filter(
+  (link) => link.url && link.iconUrl && primarySocialPlatforms.has(link.platform)
+);
+
+function normalizeBannerHref(href: string | undefined, locale: Locale): string | undefined {
+  const trimmed = (href || '').trim();
+  if (!trimmed) return undefined;
+  if (/^(https?:|mailto:|tel:|#|\/)/.test(trimmed)) return trimmed;
+  return `/${locale}/${trimmed}`;
+}
 const currentLang = currentLangProp || getLocale();
 const socialMediaPhrase = cmsText('home.socialmedia.phrase', currentLang)
   || (currentLang === 'es' ? '¡Únete al pop de sabor! Síguenos en:' : 'Join the pop of flavor! Follow us on:');
@@ -39,14 +50,17 @@ const socialMediaPhrase = cmsText('home.socialmedia.phrase', currentLang)
   <div class="w-full px-0">
     <div class="relative carousel full-bleed overflow-hidden rounded">
       <div class="slides w-full h-full">
-        {banners.map((banner) => (
-          <a href={banner.href || ''} class="slide block w-full h-full">
+        {banners.map((banner) => {
+          const resolvedHref = normalizeBannerHref(banner.href, currentLang);
+          return (
+          <a href={resolvedHref} class="slide block w-full h-full">
             <picture class="w-full h-full block">
               <source media="(min-width:768px)" srcset={banner.desktopImg} />
-              <img src={banner.mobileImg || banner.desktopImg} alt={banner.alt || ''} class="w-full h-full object-cover" />
+              <img src={banner.mobileImg || banner.desktopImg} alt={banner.alt || 'Yummi Pops'} class="w-full h-full object-cover" />
             </picture>
           </a>
-        ))}
+          );
+        })}
       </div>
 
       <button class="carousel-btn prev absolute left-3 top-1/2 transform -translate-y-1/2 bg-black/40 hover:bg-black/60 text-white w-10 h-10 rounded-full flex items-center justify-center z-20" aria-label="Previous">
@@ -68,7 +82,7 @@ const socialMediaPhrase = cmsText('home.socialmedia.phrase', currentLang)
     {socialMediaPhrase}
   </p>
   <div class="flex gap-3 sm:gap-4 md:gap-5 items-center justify-center">
-    {socialLinks.map((link) => (
+    {homeSocialLinks.map((link) => (
       <a
         href={link.url}
         target="_blank"
@@ -79,7 +93,7 @@ const socialMediaPhrase = cmsText('home.socialmedia.phrase', currentLang)
         <img
           src={link.iconUrl}
           alt={link.alt || link.name}
-          class="w-8 h-8 sm:w-9 sm:h-9 md:w-10 md:h-10 lg:w-12 lg:h-12 object-contain"
+          class="w-8 h-8 sm:w-9 sm:h-9 md:w-10 md:h-10 lg:w-12 lg:h-12 object-contain brightness-0"
         />
       </a>
     ))}

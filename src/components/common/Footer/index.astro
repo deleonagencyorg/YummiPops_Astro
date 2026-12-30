@@ -14,7 +14,10 @@ export interface Props {
 
 const { currentLang, loading = false } = Astro.props;
 const cmsFooter = await footerLabels(currentLang);
-const socialLinks = await socialOf(currentLang);
+const primarySocialPlatforms = new Set(['instagram', 'facebook', 'youtube']);
+const socialLinks = (await socialOf(currentLang)).filter(
+  (link) => link.url && link.iconUrl && primarySocialPlatforms.has(link.platform)
+);
 const menuItems = await menuOr(currentLang);
 const currentYear = new Date().getFullYear();
 const copyrightText = (cmsFooter.copyright || '').replace('{year}', currentYear.toString());
@@ -73,7 +76,7 @@ const privacyHref = cmsFooter.privacyPolicyUrl;
                 class="w-10 h-10 flex items-center justify-center hover:opacity-70 transition-opacity"
                 aria-label={link.alt || link.name}
               >
-                <img src={link.iconUrl} alt={link.alt || link.name} class="w-6 h-6 object-contain" />
+                <img src={link.iconUrl} alt={link.alt || link.name} class="w-6 h-6 object-contain brightness-0 invert" />
               </a>
             ))}
           </div>

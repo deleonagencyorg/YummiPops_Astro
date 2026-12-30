@@ -86,7 +86,7 @@ if (allProductsArray.length > 1) {
 }
 
 // Redes sociales
-const socialMedia = await socialOf(currentLang);
+const socialMedia = (await socialOf(currentLang)).filter((link) => link.url && link.iconUrl);
 ---
 
 <article
@@ -131,11 +131,11 @@ const socialMedia = await socialOf(currentLang);
           </h1>
 
           <!-- Subtítulo/Descripción -->
-          {safeProduct.short_description && (
+          {(safeProduct.short_description || safeProduct.description) && (
             <p 
               class="text-lg md:text-xl text-white"
             >
-              {safeProduct.short_description}
+              {safeProduct.short_description || safeProduct.description}
             </p>
           )}
 

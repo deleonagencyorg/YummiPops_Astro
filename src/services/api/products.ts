@@ -19,6 +19,12 @@ function mapProduct(item: CMSProductRaw): Product {
   const slug = item.slug || item.id;
   const isNew = item.isNew === true;
 
+  const sizes = Array.isArray(item.sizes) ? item.sizes : [];
+  const rawWeights = Array.isArray(item.weight) ? item.weight.filter(Boolean) : [];
+  const weight = rawWeights.length > 0
+    ? rawWeights
+    : sizes.map((size) => (typeof size === "string" ? size : size?.value || "")).filter(Boolean);
+
   return {
     id: slug,
     cmsId: item.id,
@@ -42,8 +48,8 @@ function mapProduct(item: CMSProductRaw): Product {
     textColor,
     color_button: colorButton,
     colorButton,
-    weight: Array.isArray(item.weight) ? item.weight : [],
-    sizes: Array.isArray(item.sizes) ? item.sizes : [],
+    weight,
+    sizes,
     nutrition: normalizeNutrition(item.nutrition),
     brandId: item.brandId,
     new: isNew,
