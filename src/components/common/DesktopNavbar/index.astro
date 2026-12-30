@@ -39,7 +39,7 @@ const menuItems = await menuOr(currentLang);
 
   <!-- Menu -->
   <div class="flex items-center space-x-6 lg:space-x-10 relative flex-shrink-0" id="desktop-menu-items">
-    {menuItems && menuItems.filter((item: any) => item.show).map((item: any) => (
+    {menuItems && menuItems.filter((item: any) => item.show && !/\/(contacto|contact)\/?$/i.test(item.href || '')).map((item: any) => (
       item?.id === 'products' ? (
         <div class="group">
           <a

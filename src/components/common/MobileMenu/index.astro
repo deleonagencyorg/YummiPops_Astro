@@ -16,7 +16,7 @@ const { currentLang, headerColorConfig } = Astro.props;
 // Obtener los datos de social media y menú desde las traducciones
 const navigation = await getNavigation(currentLang);
 const menuItems = await menuOr(currentLang);
-const socialLinks = await socialOf(currentLang);
+const socialLinks = (await socialOf(currentLang)).filter((link) => link.url && link.iconUrl);
 const mobileMenuItems = menuItems || [];
 const openMenuLabel = navigation.openMenuLabel || 'Open main menu';
 const closeMenuLabel = navigation.closeMenuLabel || 'Close main menu';
@@ -105,7 +105,7 @@ const closeMenuLabel = navigation.closeMenuLabel || 'Close main menu';
           <a href={social.url} target="_blank" rel="noopener noreferrer" title={social.name} class="text-white hover:text-gray-300">
             <span class="sr-only">{social.name}</span>
             {social.iconUrl && (
-              <img src={social.iconUrl} alt={social.alt || social.name} class="h-6 w-6" width="24" height="24" />
+              <img src={social.iconUrl} alt={social.alt || social.name} class="h-6 w-6 object-contain brightness-0 invert" width="24" height="24" />
             )}
           </a>
       ))}
